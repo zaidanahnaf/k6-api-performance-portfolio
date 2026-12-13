@@ -27,7 +27,7 @@ export function buildThresholds(sla) {
   const latency = [`p(95)<${sla.p95Ms}`];
   return {
     // --- SLA global ---
-    http_req_duration: latency,
+    "http_req_duration{expected_response:true}": latency,
     http_req_failed: [`rate<${sla.errorRate}`],
     checks: ["rate>0.99"], // validasi fungsional: >99% check harus lolos
 

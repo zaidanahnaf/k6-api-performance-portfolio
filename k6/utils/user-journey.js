@@ -200,7 +200,10 @@ export function userJourney(opts) {
   const user = users[(__VU - 1) % users.length]; // tiap VU = satu identitas user tetap
 
   const token = login(user);
-  if (!token) return; // login gagal -> sesi berhenti
+  if (!token) {
+    think(); // jeda agar VU tidak menembak ulang tanpa henti
+    return;
+  }
   think();
 
   const items = searchProducts();

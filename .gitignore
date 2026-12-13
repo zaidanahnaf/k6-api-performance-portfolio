@@ -1,0 +1,27 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+
+# Database lokal (digenerate oleh seed.py)
+*.db
+*.sqlite3
+
+# Environment
+.env
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# k6 raw output (berukuran besar)
+reports/*.json
+reports/raw-*
+
+# Simpan folder reports + laporan Markdown final
+!reports/.gitkeep
+!reports/*.md

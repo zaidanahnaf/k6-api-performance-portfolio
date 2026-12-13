@@ -1,0 +1,65 @@
+name: k6 Smoke Test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  smoke-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+
+      - name: Install backend dependencies
+        run: pip install -r backend/requirements.txt
+
+      - name: Seed database (20k products, 500 users)
+        run: python backend/seed.py
+
+      - name: Start API (bottleneck version)
+        working-directory: backend
+        run: |
+          nohup uvicorn main:app --host 127.0.0.1 --port 8000 --workers 1 > ../uvicorn.log 2>&1 &
+          for i in $(seq 1 30); do
+            if curl -sf http://127.0.0.1:8000/health; then echo; exit 0; fi
+            sleep 1
+          done
+          echo "API failed to start"; cat ../uvicorn.log; exit 1
+
+      - name: Setup k6
+        uses: grafana/setup-k6-action@v1
+
+      - name: Run k6 smoke test (quality gate)
+        run: k6 run -e REPORT_LABEL=ci k6/scenarios/smoke-test.js
+
+      - name: Publish report to job summary
+        if: always()
+        run: |
+          if [ -f reports/smoke-test-ci.md ]; then
+            cat reports/smoke-test-ci.md >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Upload k6 reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: k6-smoke-report
+          path: reports/
+          if-no-files-found: warn
+
+      - name: Show API log on failure
+        if: failure()
+        run: cat uvicorn.log

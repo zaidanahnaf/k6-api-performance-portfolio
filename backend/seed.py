@@ -149,8 +149,14 @@ def main() -> None:
     args = parser.parse_args()
 
     start = time.perf_counter()
-    if args.db.exists():
-        args.db.unlink()  # hentikan uvicorn dulu jika sedang berjalan (Windows mengunci file)
+    # if args.db.exists():
+    #     args.db.unlink()  # hentikan uvicorn dulu jika sedang berjalan (Windows mengunci file)
+
+        # Hapus DB beserta file WAL/SHM sisa (hentikan uvicorn dulu; Windows mengunci file)
+    for suffix in ("", "-wal", "-shm", "-journal"):
+        leftover = Path(str(args.db) + suffix)
+        if leftover.exists():
+            leftover.unlink()
 
     conn = sqlite3.connect(args.db)
     try:

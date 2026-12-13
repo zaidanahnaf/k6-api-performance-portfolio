@@ -1,0 +1,12 @@
+DB      : ecommerce.db
+Indexes : NONE
+
+[COUNT(*)  (filter category + keyword)]
+    SCAN products
+
+[LIST sort=price_asc]
+    SCAN products
+    USE TEMP B-TREE FOR ORDER BY
+
+[LIST sort=newest]
+    SCAN products

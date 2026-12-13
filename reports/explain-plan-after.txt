@@ -1,0 +1,11 @@
+DB      : ecommerce.db
+Indexes : ['idx_products_price', 'idx_products_category_id', 'idx_products_category_price']
+
+[COUNT(*)  (filter category + keyword)]
+    SEARCH products USING INDEX idx_products_category_id (category=?)
+
+[LIST sort=price_asc]
+    SEARCH products USING INDEX idx_products_category_price (category=?)
+
+[LIST sort=newest]
+    SEARCH products USING INDEX idx_products_category_id (category=?)

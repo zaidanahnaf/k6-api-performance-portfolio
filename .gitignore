@@ -25,3 +25,6 @@ reports/raw-*
 # Simpan folder reports + laporan Markdown final
 !reports/.gitkeep
 !reports/*.md
+# Laporan lokal/CI tidak di-commit; hanya laporan berlabel before/after yang disimpan
+reports/*-local.md
+reports/*-ci.md

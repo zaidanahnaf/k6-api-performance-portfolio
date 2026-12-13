@@ -15,7 +15,7 @@ SCENARIOS = [("load-test", "Load Test (100 VUs)"), ("spike-test", "Spike Test (5
 ROWS = [
     ("Throughput (RPS)", "http_reqs", ("rate",), False, "{:.2f}"),
     ("Total requests", "http_reqs", ("count",), False, "{:.0f}"),
-    ("Iterations completed", "iterations", ("count",), False, "{:.0f}"),
+    ("Iterations started (incl. aborted)", "iterations", ("count",), False, "{:.0f}"),
     ("Latency avg (ms)", "http_req_duration", ("avg",), True, "{:.1f}"),
     ("Latency median (ms)", "http_req_duration", ("med",), True, "{:.1f}"),
     ("Latency p90 (ms)", "http_req_duration", ("p(90)",), True, "{:.1f}"),
@@ -94,6 +94,10 @@ def main():
         for label, metric, fields, lower, f in ROWS:
             b, a = get(before, metric, fields), get(after, metric, fields)
             out.append(f"| {label} | {fmt(b, f)} | {fmt(a, f)} | {delta(b, a, lower)} |")
+            if key == "spike-test":
+                out += ["", "> **Catatan:** pada *before*, 10.582 dari 11.943 percobaan login gagal sehingga iterasi berhenti lebih awal; "
+                    "hanya 1.361 perjalanan penuh yang selesai (after: 5.554). Latensi 'All requests', median, dan p95 `/login` "
+                    "pada *before* tercemar request gagal berdurasi 0 ms, jadi gunakan baris *successful only*."]
         out.append("")
     text = "\n".join(out)
     (REPORTS / "comparison.md").write_text(text, encoding="utf-8")
